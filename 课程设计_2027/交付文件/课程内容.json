@@ -684,9 +684,9 @@
     },
     {
       "id": "S5",
-      "title": "MOZI 产品说明",
-      "url": "本地文件：D:/A-MicroRobot-that-can-Rollerskate/mozi产品说明.docx",
-      "note": "用户提供资料。19 自由度、UNO Q、QMI8658、网页调试、mozi_rl、mozi_runtime。视觉音频仅预留扩展方向，代码交付与接口以实际版本验收。"
+      "title": "MOZI 官方训练仓库与产品说明",
+      "url": "https://github.com/ZhibanpandaRobot/mozi_rl",
+      "note": "官方 mozi_rl：离线仿真、动作重定向、强化/模仿学习与 Sim2Sim 验证；实机执行及网页调试属于配套 mozi_runtime。19 自由度；UNO Q、QMI8658 与预留视觉音频信息另据用户提供的产品说明，实际硬件需核对。"
     },
     {
       "id": "S6",

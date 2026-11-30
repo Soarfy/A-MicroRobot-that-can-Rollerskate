@@ -8,7 +8,7 @@ SOURCES = [
  {'id':'S2','title':'小小白项目 README','url':'https://github.com/AI-FanGe/A-MicroRobot-that-can-Rollerskate/tree/main','note':'20 自由度、摄像头与音频、Web UI、MuJoCo/MjLab、强化学习策略与装配调校。'},
  {'id':'S3','title':'Fanduck 制作资料与镜像工作台','url':'https://github.com/7757/fanduck','note':'Microduck 的非官方复刻。已公开制作资料与只读姿态镜像工作台；不把它等同于即装即用的完整教学 SDK。'},
  {'id':'S4','title':'Microduck 上游项目','url':'https://github.com/pollen-robotics/microduck','note':'上游说明包括 15 舵机、MuJoCo 仿真、强化学习策略、ONNX 与运动控制。复刻机的实际配置需逐台核对。'},
- {'id':'S5','title':'MOZI 产品说明','url':'本地文件：D:/A-MicroRobot-that-can-Rollerskate/mozi产品说明.docx','note':'用户提供资料。19 自由度、UNO Q、QMI8658、网页调试、mozi_rl、mozi_runtime。视觉音频仅预留扩展方向，代码交付与接口以实际版本验收。'},
+ {'id':'S5','title':'MOZI 官方训练仓库与产品说明','url':'https://github.com/ZhibanpandaRobot/mozi_rl','note':'官方 mozi_rl：离线仿真、动作重定向、强化/模仿学习与 Sim2Sim 验证；实机执行及网页调试属于配套 mozi_runtime。19 自由度；UNO Q、QMI8658 与预留视觉音频信息另据用户提供的产品说明，实际硬件需核对。'},
  {'id':'S6','title':'Fanduck 许可与来源','url':'https://github.com/7757/fanduck/blob/main/LICENSES.md','note':'机械模型、板件、软件与实拍素材各有适用范围。招生素材和收费课程使用前需核实具体授权范围。'},
 ]
 
