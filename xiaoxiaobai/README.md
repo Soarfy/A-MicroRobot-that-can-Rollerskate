@@ -50,6 +50,36 @@ make run HOST=user@192.168.1.100
 
 完整命令见 `Makefile`。
 
+### Windows 桌面仿真
+
+请保留完整仓库目录结构，模型会引用相邻 `mjlab_xiaoxiaobai/` 中的网格文件。本机已用 Python 3.13 验证。
+
+在本目录创建独立环境并安装仿真依赖，无需连接机器人：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-sim.txt
+.\start-sim.ps1
+```
+
+安装完成后，也可以直接双击仓库根目录的 `start-xiaoxiaobai-sim.cmd` 启动。若 PowerShell 执行策略阻止 `.ps1` 脚本，使用这个 `.cmd` 入口即可。
+
+若环境由 `uv venv` 创建，可用 `uv pip install --python .venv\Scripts\python.exe -r requirements-sim.txt` 安装依赖。已有环境无需重复创建。
+
+启动后默认启用行走策略并保持零速度。先点击 MuJoCo 画面，让窗口获得键盘焦点：
+
+| 按键 | 操作 |
+| :--- | :--- |
+| ↑ / ↓ | 增减前后速度，每按一次改变一级，松开不会自动停止 |
+| ← / → | 增减转向速度 |
+| X | 将全部速度归零 |
+| R | 将机器人复位到初始姿态 |
+| V | 启用 / 停用行走策略 |
+| H / U | 切换头部 / 上肢动作 |
+| Q | 退出仿真 |
+
+跌倒后先按 X，再按 R。状态文件保存在 `logs/sim/status.json`。此入口运行已有 ONNX 策略；强化学习训练见 `../mjlab_xiaoxiaobai/README.md`。
+
 ## 策略模型
 
 | 文件 | Web UI 名称 | 说明 |

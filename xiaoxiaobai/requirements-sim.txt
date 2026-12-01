@@ -1,0 +1,7 @@
+# Desktop simulation only; no Raspberry Pi / Linux hardware drivers.
+mujoco==3.8.1
+onnxruntime==1.26.0
+better-actuator-models==1.0.2
+numpy
+scipy
+pillow

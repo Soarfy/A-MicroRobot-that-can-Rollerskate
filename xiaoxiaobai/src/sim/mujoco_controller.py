@@ -172,7 +172,8 @@ class MuJoCoController:
             self._apply_initial_state()
 
         self._viewer = mujoco.viewer.launch_passive(
-            self._model, self._data, key_callback=key_callback
+            self._model, self._data, key_callback=key_callback,
+            show_left_ui=False, show_right_ui=False,
         )
 
         # Sensor indices for IMU readout

@@ -9,7 +9,10 @@ Usage:
 """
 
 import argparse
+from pathlib import Path
 
+import mujoco
+import scheduler as scheduler_module
 from scheduler import Scheduler
 from sim.mujoco_input import MuJoCoInputSource
 from sim.mujoco_controller import MuJoCoController
@@ -25,6 +28,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run xiaoxiaobai scheduler in MuJoCo simulation.")
     parser.add_argument("--hz", type=float, default=50.0, metavar="FREQ", help="Scheduler frequency in Hz (default: 50)")
     parser.add_argument("--policy", type=str, default=None, help="ONNX policy path (default: src/agents/walk_low_battery_1.onnx)")
+    parser.add_argument("--walk", action="store_true", help="Enable the walk policy on startup; use arrow keys to move")
     parser.add_argument("--actuator", choices=("bam", "xml"), default="bam", help="bam: the servo BAM motor model as in training; xml: the XML position actuators")
     parser.add_argument("--delay-act", type=int, default=2, metavar="STEPS", help="Actuation delay in simulator steps (1 step = 0.005 s)")
     parser.add_argument("--delay-pos", type=int, default=0, metavar="TICKS", help="Motor position read delay in scheduler ticks (1 tick = 20 ms at 50 Hz)")
@@ -34,9 +38,17 @@ def main() -> None:
     parser.add_argument("--trunk-com-offset", type=float, nargs=3, default=[0.0, 0.0, 0.0], metavar=("X", "Y", "Z"), help="CoM offset on trunk body in meters (body frame)")
     args = parser.parse_args()
 
-    input_source = MuJoCoInputSource(move_keys={"h": "head", "v": "walk", "u": "upper"})
+    runtime_dir = Path(__file__).resolve().parents[2] / "logs" / "sim"
+    runtime_dir.mkdir(parents=True, exist_ok=True)
+    stop_flag = str(runtime_dir / "scheduler.stop")
+    scheduler_module.STATUS_PATH = runtime_dir / "status.json"
+    input_source = MuJoCoInputSource(
+        move_keys={"h": "head", "v": "walk", "u": "upper"},
+        stop_flag_path=stop_flag,
+    )
     controller = MuJoCoController(
         mjcf_path="src/model/mjcf/scene.xml",
+        stop_flag_path=stop_flag,
         key_callback=input_source.key_callback,
         reset_source=input_source,
         delay_act_steps=args.delay_act,
@@ -49,16 +61,26 @@ def main() -> None:
         use_bam=args.actuator == "bam",
     )
     input_source.set_viewer_opt(controller.viewer_opt)
+    with controller._viewer.lock():
+        camera = controller._viewer.cam
+        camera.type = mujoco.mjtCamera.mjCAMERA_TRACKING
+        camera.trackbodyid = mujoco.mj_name2id(controller._model, mujoco.mjtObj.mjOBJ_BODY, "trunk")
+        camera.distance = 0.75
+        camera.azimuth = 135.0
+        camera.elevation = -20.0
 
-    walk = WalkMove(controller=controller, agent_path=args.policy)
+    walk = WalkMove(controller=controller, agent_path=args.policy, inference_threads=1)
     upper = UpperBodyMove(controller=controller)
     upper.peers.append(walk)
     scheduler = Scheduler(
         frequency_hz=args.hz,
         controller=controller,
         input_source=input_source,
+        stop_flag_path=stop_flag,
         moves={"head": RotateHeadMove(), "walk": walk, "upper": upper},
     )
+    if args.walk:
+        input_source.key_callback(ord("V"))
     scheduler.run()
 
 

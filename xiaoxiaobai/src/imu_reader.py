@@ -1,17 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 AI-FanGe
 
+from __future__ import annotations
+
 import math
 import threading
 import time
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 import numpy as np
 
-from ahrs.common.orientation import acc2q
-from bmi088 import BMI088
-import bmi088.bmi088 as _bmi_module
-from smbus3 import SMBus
 from constants import IMU_MOUNT_QUAT
+
+if TYPE_CHECKING:
+    from smbus3 import SMBus
 
 
 BMI088_ACC_ADDRESSES = (0x19, 0x18)
@@ -34,6 +36,9 @@ def _i2c_present(bus: SMBus, addr: int) -> bool:
 
 def _configure_bmi088_addresses(i2c_bus: int) -> None:
     """Pick the IMU address pair that is actually present on this controller."""
+    import bmi088.bmi088 as _bmi_module
+    from smbus3 import SMBus
+
     bus = SMBus(i2c_bus)
     try:
         acc = next((addr for addr in BMI088_ACC_ADDRESSES if _i2c_present(bus, addr)), None)
@@ -114,6 +119,9 @@ class ThreadedIMUReader:
         if frequency_hz <= 0:
             raise ValueError("frequency_hz must be > 0")
 
+        # Desktop simulation uses the quaternion helpers, not the Linux I2C driver.
+        from bmi088 import BMI088
+
         _configure_bmi088_addresses(i2c_bus)
         self._imu = BMI088(i2c_bus=i2c_bus)
         self._period_s = 1.0 / frequency_hz
@@ -165,6 +173,8 @@ class ThreadedIMUReader:
         Reads *n_samples* at the normal loop rate, averages them, and uses
         acc2q to compute an initial quaternion (roll/pitch from gravity,yaw=0).
         """
+        from ahrs.common.orientation import acc2q
+
         acc_sum = np.zeros(3)
         count = 0
         for _ in range(n_samples):

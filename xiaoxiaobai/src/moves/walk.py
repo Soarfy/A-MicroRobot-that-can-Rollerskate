@@ -88,6 +88,7 @@ class WalkMove(Move):
         controller: ControllerProtocol | None = None,
         agent_path: str | None = None,
         agents: list[tuple[str, str]] | None = None,
+        inference_threads: int | None = None,
     ) -> None:
         super().__init__()
         self._controller = controller
@@ -106,7 +107,16 @@ class WalkMove(Move):
         if selectable:
             self._upper_index = len(self._agent_paths)
             self._agent_paths.append(f"src/agents/{WALK_UPPER_AGENT}")
-        self._sessions = [ort.InferenceSession(path) for path in self._agent_paths]
+        session_options = None
+        if inference_threads is not None:
+            if inference_threads < 1:
+                raise ValueError("inference_threads must be positive")
+            session_options = ort.SessionOptions()
+            session_options.intra_op_num_threads = inference_threads
+            session_options.inter_op_num_threads = 1
+            session_options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+            session_options.add_session_config_entry("session.inter_op.allow_spinning", "0")
+        self._sessions = [ort.InferenceSession(path, sess_options=session_options) for path in self._agent_paths]
         metas = [s.get_modelmeta().custom_metadata_map for s in self._sessions]
         # Inputs: base_obs = gyro(3) + proj_grav(3) + pos(N) + vel(N) + action(N) + cmd(3), and
         # for a reference-phase policy (cos, sin) of its phase after that. The policies in the
