@@ -9,11 +9,12 @@ from sim.scenes import prepare_scene
 
 
 class SimulationRuntime:
-    def __init__(self, actions, options=None, frequency_hz=50.0, policy=None):
+    def __init__(self, actions, options=None, frequency_hz=50.0, policy=None, scheduler_factory=Scheduler):
         self.actions = actions
         self.options = {"use_bam": True, **(options or {})}
         self.frequency_hz = frequency_hz
         self.policy = policy
+        self.scheduler_factory = scheduler_factory
 
     def run(self, initial_action="balance"):
         action = initial_action
@@ -48,7 +49,7 @@ class SimulationRuntime:
                     camera.distance, camera.azimuth, camera.elevation = 0.75, 135.0, -20.0
                 moves, unavailable = build_moves(controller, self.policy)
                 self.actions.begin_session(action, controller, moves, unavailable, notice=notice)
-                scheduler = Scheduler(frequency_hz=self.frequency_hz, controller=controller,
+                scheduler = self.scheduler_factory(frequency_hz=self.frequency_hz, controller=controller,
                     input_source=self.actions, moves=moves, stop_flag_path=str(self.actions._stop_flag_path),
                     motion_clock=lambda: controller._data.time)
                 scheduler.run()

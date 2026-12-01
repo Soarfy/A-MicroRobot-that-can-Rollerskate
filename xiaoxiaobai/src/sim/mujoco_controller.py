@@ -2,6 +2,7 @@
 # Copyright 2026 AI-FanGe
 
 import time
+from contextlib import nullcontext
 from collections import deque
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -36,6 +37,25 @@ class _DelayBuffer:
             self._buf[i] = value
 
 
+class _HeadlessViewer:
+    """Viewer interface for physics streamed to the browser; no rendering thread."""
+    def __init__(self):
+        self.opt, self.cam = mujoco.MjvOption(), mujoco.MjvCamera()
+        self._running = True
+
+    def lock(self):
+        return nullcontext()
+
+    def sync(self):
+        pass
+
+    def is_running(self):
+        return self._running
+
+    def close(self):
+        self._running = False
+
+
 class MuJoCoController:
     """MuJoCo-backed controller."""
 
@@ -61,6 +81,7 @@ class MuJoCoController:
         use_bam: bool = False,
         model_spec: mujoco.MjSpec | None = None,
         root_xy: tuple[float, float] = (0.0, 0.0),
+        headless: bool = False,
     ) -> None:
         self._stop_flag_path = Path(stop_flag_path)
         self._reset_source = reset_source
@@ -175,7 +196,7 @@ class MuJoCoController:
             # BamController calls mj_setConst, which overwrites qpos with qpos0.
             self._apply_initial_state()
 
-        self._viewer = mujoco.viewer.launch_passive(
+        self._viewer = _HeadlessViewer() if headless else mujoco.viewer.launch_passive(
             self._model, self._data, key_callback=key_callback,
             show_left_ui=False, show_right_ui=False,
         )

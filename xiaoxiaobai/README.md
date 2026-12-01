@@ -14,12 +14,17 @@
 | `src/sim/`, `src/debug/` | MuJoCo 仿真运行与 sim-to-real 调试工具 |
 | `src/model/mjcf/` | 机器人 MJCF 模型（网格引用 `../mjlab_xiaoxiaobai` 中的同一份文件，仅仿真 / 调试使用） |
 | `webui/` | 浏览器控制面板 |
+| `studio/`, `src/studio/` | [创造工坊：积木编程、实时仿真、Python 导出](STUDIO.md) |
 | `console/` | 电脑端多机器人控制台 |
 | `firmware/xiao_face/` | 头部表情屏 / 扬声器 / 摄像头固件 |
 | `android/` | 小小白安卓 App |
 | `systemd/` | 开机自启服务 |
 | `image/` | 树莓派 SD 卡镜像的构建脚本（`make image`） |
 | `calibration/` | 舵机零位与关节限位标定 |
+
+## 积木编程工坊
+
+已安装本地仿真环境后，在仓库根目录双击 `start-xiaoxiaobai-studio.cmd`，即可打开积木编程网页。在浏览器中拖拽动作、组合循环和条件，并观察真实仿真状态。支持项目导入导出与 Python 下载；硬件 / AI 未接入能力会说明条件。详见 [工坊使用说明](STUDIO.md)。
 
 ## 使用
 

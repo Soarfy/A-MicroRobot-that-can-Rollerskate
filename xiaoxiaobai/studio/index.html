@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小小白 · 创造工坊</title>
+  <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.min.js","three/addons/OrbitControls.js":"/assets/vendor/OrbitControls.js"}}</script>
+  <script defer src="vendor/blockly_compressed.js"></script>
+  <script defer src="vendor/blocks_compressed.js"></script>
+  <script defer src="vendor/msg/zh-hans.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="小小白创造工坊首页"><span class="brand-mark">白<span>•</span></span><div>小小白 <span class="brand-sub">创造工坊</span><small>ROBOT CREATIVE STUDIO</small></div></a>
+    <div class="project"><span class="project-icon">▧</span><input id="projectName" aria-label="项目名称" value="我的第一个机器人程序" maxlength="40"><span id="saveState">已保存到本机</span></div>
+    <nav><button id="examplesBtn">◫ <span>示例作品</span></button><button id="tutorialBtn">▤ <span>学习指南</span></button><button id="saveBtn" class="button-outline">导出项目 <span>↗</span></button><button id="moreBtn" aria-label="导入项目" title="导入项目">↥</button></nav>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </header>
+  <section class="intro"><div><span class="eyebrow">从想法，到第一个动作</span><h1>用积木，让小小白动起来<span class="spark">✳</span></h1></div><div class="intro-note"><span class="step-dot">1</span>拖拽积木<span class="connector">—</span><span class="step-dot">2</span>拼出想法<span class="connector">—</span><span class="step-dot current">3</span>观察机器人</div></section>
+  <main>
+    <section class="editor card">
+      <div class="editor-toolbar"><div class="tabs" role="tablist"><button id="blocksTab" role="tab" aria-selected="true" class="active">▦ 积木编程</button><button id="pythonTab" role="tab" aria-selected="false">〈/〉 Python</button></div><div class="run-tools"><button id="undoBtn" title="撤销" aria-label="撤销">↶</button><span class="divider"></span><button id="stopBtn" class="stop" title="停止程序及当前动作">■ 停止</button><button id="runBtn" class="run" disabled>▶ 运行程序</button></div></div>
+      <div class="workspace-area"><div id="blockly"></div><section id="codePanel" hidden><div class="code-head"><div><b>从积木，看懂代码</b><p>导出的是可运行的 Python 程序，通过本地工坊执行同一份动作序列。</p></div><button id="exportPython" class="button-outline">下载 .py</button></div><pre id="pythonCode"></pre></section><div class="workspace-hint">连接在「当点击运行」下的积木，会从上到下执行</div></div>
+      <footer class="editor-footer"><span><i class="purple-dot"></i><b id="blockCount">0</b> 块积木 <span class="footer-separator">/</span> 自动保存</span><button id="fitBtn">⊞ 整理视野</button><span id="executionStatus">准备创作</span></footer>
+    </section>
+    <aside class="side">
+      <section class="stage-card card"><div class="panel-head"><div><span class="panel-kicker">LIVE SIMULATION</span><h2>小小白的世界</h2></div><span id="connection" class="status-pill loading"><i></i>正在加载</span></div><div class="stage" id="stage"><span class="stage-tag">3D 实时仿真</span><button id="cameraBtn" title="重置视角" aria-label="重置视角">⌖</button><div id="stageLoading">正在加载机器人模型…</div><div class="stage-floor-label">拖动旋转 · 滚轮缩放</div></div><div class="robot-strip"><span class="robot-avatar">白</span><div><b>小小白 Xiaoxiaobai</b><small id="sceneName">准备站立场景</small></div><button id="resetBtn" title="复位到初始站姿">↺ 复位</button></div><div class="telemetry"><div><label>身体高度</label><strong id="height">—<em>cm</em></strong></div><div><label>前后倾角</label><strong id="pitch">—<em>°</em></strong></div><div><label>平衡状态</label><strong id="balance">等待</strong></div></div></section>
+      <section class="lesson-card"><div class="lesson-icon">✦</div><div><span class="panel-kicker">今日的小挑战</span><h3>让机器人打个招呼</h3><p>站稳 → 挥手 → 读取身体高度。<br>试着改变动作时间，观察有什么不同。</p><button id="helloExample">加载示例 <span>→</span></button></div></section>
+      <section class="console card"><div class="console-header"><h2>运行记录 <span id="logCount">0</span></h2><button id="capabilitiesBtn">能力地图 ↗</button></div><div id="logs" class="logs" aria-live="polite"><div class="empty-log"><span>⌁</span>每一步探索，都有迹可循<small>运行程序后，在这里查看动作和传感器记录</small></div></div><div id="simMessage" class="sim-message">正在连接本地物理引擎…</div></section>
+    </aside>
+  </main>
+  <footer class="bottom"><span><i class="green-dot"></i> 本地仿真 · 真实关节状态</span><span>拖拽探索 / 动手验证 / 理解机器人</span><button id="aboutBtn">关于工坊 ↗</button></footer>
+  <div id="toast" role="status"></div>
+  <dialog id="drawer"><div class="dialog-header"><div><span class="panel-kicker" id="dialogKicker">EXPLORE & CREATE</span><h2 id="dialogTitle">学习指南</h2></div><button id="closeDialog" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
+</body></html>
