@@ -41,8 +41,10 @@ class PropUpMove(DanceMove):
     label = "PropUp"
     kp = KP_GROUND
 
-    def __init__(self, controller: ControllerProtocol | None = None, agent_path: str | None = None) -> None:
-        super().__init__(controller=controller, agent_path=agent_path or f"src/agents/{PROPUP_AGENT}")
+    def __init__(self, controller: ControllerProtocol | None = None, agent_path: str | None = None,
+                 inference_threads: int | None = None) -> None:
+        super().__init__(controller=controller, agent_path=agent_path or f"src/agents/{PROPUP_AGENT}",
+                         inference_threads=inference_threads)
         self._hold_frame = min(self.total_frames - 1, round(PROPUP_HOLD_S * self.fps))
         self._up_frame = round(PROPUP_UP_S * self.fps)
         self._last = self.total_frames - 1

@@ -11,16 +11,10 @@ Usage:
 import argparse
 from pathlib import Path
 
-import mujoco
 import scheduler as scheduler_module
-from scheduler import Scheduler
-from sim.mujoco_controller import MuJoCoController
-from sim.actions import SimulationActions, build_moves
+from sim.actions import SimulationActions
 from sim.control_panel import ControlPanel
-
-# HOME_FRAME root height in mjlab_xiaoxiaobai.
-DEFAULT_ROOT_Z = 0.181
-
+from sim.runtime import SimulationRuntime
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run xiaoxiaobai scheduler in MuJoCo simulation.")
@@ -42,49 +36,20 @@ def main() -> None:
     stop_flag = str(runtime_dir / "scheduler.stop")
     scheduler_module.STATUS_PATH = runtime_dir / "status.json"
     input_source = SimulationActions(stop_flag_path=stop_flag)
-    controller = MuJoCoController(
-        mjcf_path="src/model/mjcf/scene.xml",
-        stop_flag_path=stop_flag,
-        key_callback=input_source.key_callback,
-        reset_source=input_source,
+    runtime = SimulationRuntime(input_source, frequency_hz=args.hz, policy=args.policy, options=dict(
         delay_act_steps=args.delay_act,
         delay_pos_ticks=args.delay_pos,
         delay_vel_ticks=args.delay_vel,
         delay_gyro_ticks=args.delay_gyro,
         delay_quat_ticks=args.delay_quat,
         trunk_com_offset=tuple(args.trunk_com_offset),
-        root_z=DEFAULT_ROOT_Z,
         use_bam=args.actuator == "bam",
-    )
-    input_source.set_viewer_opt(controller.viewer_opt)
-    with controller._viewer.lock():
-        camera = controller._viewer.cam
-        camera.type = mujoco.mjtCamera.mjCAMERA_TRACKING
-        camera.trackbodyid = mujoco.mj_name2id(controller._model, mujoco.mjtObj.mjOBJ_BODY, "trunk")
-        camera.distance = 0.75
-        camera.azimuth = 135.0
-        camera.elevation = -20.0
-
-    moves, unavailable = build_moves(controller, args.policy)
-    input_source.bind(controller, moves, unavailable)
-    scheduler = Scheduler(
-        frequency_hz=args.hz,
-        controller=controller,
-        input_source=input_source,
-        stop_flag_path=stop_flag,
-        moves=moves,
-        motion_clock=lambda: controller._data.time,
-    )
-    if args.walk:
-        input_source.request("balance")
+    ))
     panel = None if args.no_panel else ControlPanel(input_source)
-    try:
-        if panel:
-            panel.run(scheduler.run)
-        else:
-            scheduler.run()
-    finally:
-        controller._viewer.close()
+    if panel:
+        panel.run(runtime.run)
+    else:
+        runtime.run()
 
 
 if __name__ == "__main__":

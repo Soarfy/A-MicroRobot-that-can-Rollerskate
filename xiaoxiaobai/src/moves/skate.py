@@ -25,8 +25,9 @@ class SkateMove(WalkMove):
     agent_field = "skate_agent"
 
     def __init__(self, controller: ControllerProtocol | None = None, agent_path: str | None = None,
-                 heading_hold: bool = SKATE_HEADING_HOLD) -> None:
-        super().__init__(controller=controller, agent_path=agent_path, agents=SKATE_AGENTS)
+                 heading_hold: bool = SKATE_HEADING_HOLD, inference_threads: int | None = None) -> None:
+        super().__init__(controller=controller, agent_path=agent_path, agents=SKATE_AGENTS,
+                         inference_threads=inference_threads)
         if not agent_path:
             # Start on the default so the first tick does not switch models.
             self._agent_index = SKATE_AGENT_DEFAULT

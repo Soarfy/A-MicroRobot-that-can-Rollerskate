@@ -59,21 +59,25 @@ class MuJoCoController:
         # Replace the XML position actuators with torque motors driven by the BAM servo model,
         # as mjlab does during training.
         use_bam: bool = False,
+        model_spec: mujoco.MjSpec | None = None,
+        root_xy: tuple[float, float] = (0.0, 0.0),
     ) -> None:
         self._stop_flag_path = Path(stop_flag_path)
         self._reset_source = reset_source
-        if use_bam:
-            spec = mujoco.MjSpec.from_file(mjcf_path)
+        if use_bam or model_spec is not None:
+            spec = model_spec if model_spec is not None else mujoco.MjSpec.from_file(mjcf_path)
             for actuator in spec.actuators:
-                actuator.set_to_motor()
-                actuator.inheritrange = 0.0
-                actuator.ctrllimited = mujoco.mjtLimited.mjLIMITED_FALSE
+                if use_bam:
+                    actuator.set_to_motor()
+                    actuator.inheritrange = 0.0
+                    actuator.ctrllimited = mujoco.mjtLimited.mjLIMITED_FALSE
             self._model = spec.compile()
         else:
             self._model = mujoco.MjModel.from_xml_path(mjcf_path)
         self._data = mujoco.MjData(self._model)
         self._initial_pose = dict(initial_pose) if initial_pose is not None else dict(NEUTRAL_POSE)
         self._root_z = root_z
+        self._root_xy = root_xy
         self._root_quat = tuple(float(v) for v in root_quat)
 
         self._name_to_actuator_idx: dict[str, int] = {}
@@ -361,6 +365,7 @@ class MuJoCoController:
         if self._model.nq >= 7:
             self._data.qpos[3:7] = self._root_quat
         self._data.qpos[2] = self._root_z
+        self._data.qpos[:2] = self._root_xy
         for name, angle in self._initial_pose.items():
             if name in self._name_to_qpos_idx:
                 self._data.qpos[self._name_to_qpos_idx[name]] = angle

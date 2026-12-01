@@ -97,6 +97,51 @@ class ActionsTest(unittest.TestCase):
         self.select("quit")
         self.assertTrue(self.actions._stop_flag_path.exists())
 
+    def test_one_click_prepares_and_resumes_in_new_scene(self):
+        self.actions.auto_prepare = True
+        state = self.select("skate_glide")
+        self.assertEqual(state.active_moves, {"hold"})
+        self.assertEqual(self.actions.scene_request, "skate_glide")
+        self.moves["skate"] = SimpleNamespace(state=MoveState.INACTIVE)
+        self.actions.begin_session("skate_glide", None, self.moves, {})
+        state = self.actions.read()
+        self.assertEqual(state.active_moves, {"skate"})
+        self.assertGreater(state.velocity["vx"], 0)
+        self.select("gesture:wave")
+        self.assertEqual(self.actions.scene_request, "gesture:wave")
+        self.actions.begin_session("gesture:wave", None, self.moves, {})
+        self.assertEqual(self.actions.read().upper["gesture"], "wave")
+
+    def test_stop_and_quit_cancel_action_while_scene_is_preparing(self):
+        self.moves["skate"] = SimpleNamespace(state=MoveState.INACTIVE)
+        for action in ("stop", "quit"):
+            with self.subTest(action=action):
+                self.actions.request(action)
+                self.actions.begin_session("skate_glide", None, self.moves, {})
+                state = self.actions.read()
+                self.assertTrue(all(v == 0 for v in state.velocity.values()))
+                self.assertIsNone(self.actions.scene_request)
+                self.assertTrue(all(v == 0 for v in self.actions.read().velocity.values()))
+
+    def test_fallen_robot_prepares_then_runs_original_gesture(self):
+        self.actions.auto_prepare = True
+        self.actions.controller = SimpleNamespace(_data=SimpleNamespace(qpos=[0, 0, .03, 1, 0, 0, 0]))
+        self.select("gesture:wave")
+        self.assertTrue(self.actions.consume_reset())
+        self.actions.controller._data.qpos[2] = .18
+        state = self.actions.read()
+        self.assertEqual(state.upper["gesture"], "wave")
+        self.assertEqual(state.active_moves, {"walk", "upper"})
+
+    def test_ground_controls_do_not_force_standing(self):
+        self.moves["propup"] = SimpleNamespace(state=MoveState.ACTIVE)
+        self.actions.auto_prepare = True
+        self.actions.scene = "propup"
+        self.actions.controller = SimpleNamespace(_data=SimpleNamespace(qpos=[0, 0, .055, 1, 0, 0, 0]))
+        self.assertEqual(self.select("propup_down").active_moves, {"propup", "propup_down"})
+        self.assertEqual(self.select("stop").active_moves, {"hold"})
+        self.assertIsNone(self.actions.scene_request)
+
 
 if __name__ == "__main__":
     unittest.main()
