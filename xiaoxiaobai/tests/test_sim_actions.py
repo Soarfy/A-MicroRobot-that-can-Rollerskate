@@ -79,6 +79,18 @@ class ActionsTest(unittest.TestCase):
         self.actions.request("balance")
         self.assertEqual(self.actions.read().active_moves, {"walk"})
 
+    def test_nod_requires_a_physical_head_pitch_joint(self):
+        for joints, available in (({"head": 7}, False), ({"head": 7, "head_pitch": 8}, True), ({}, False)):
+            with self.subTest(joints=joints):
+                controller = SimpleNamespace(_name_to_qpos_idx=joints,
+                    _data=SimpleNamespace(qpos=[0, 0, .18, 1, 0, 0, 0]))
+                self.actions.bind(controller, self.moves, {})
+                if available:
+                    self.assertEqual(self.select("gesture:nod").upper["gesture"], "nod")
+                else:
+                    with self.assertRaises(ValueError):
+                        self.actions.request("gesture:nod")
+
     def test_fallen_robot_and_quit(self):
         self.actions.controller = SimpleNamespace(_data=SimpleNamespace(qpos=[0, 0, .03, 1, 0, 0, 0]))
         self.assertEqual(self.select("peek").active_moves, set())

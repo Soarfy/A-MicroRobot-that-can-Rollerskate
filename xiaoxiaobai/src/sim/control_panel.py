@@ -77,9 +77,16 @@ class ControlPanel:
                 bar.columnconfigure(i, weight=1)
             tabs = ttk.Notebook(root)
             tabs.pack(fill="both", expand=True, padx=20)
-            for group in ("基本控制", "训练动作", "互动动作", "使用条件"):
+            for group in ("基本控制", "训练动作", "上肢动作", "使用条件"):
                 frame = ttk.Frame(tabs, padding=10)
                 tabs.add(frame, text=group)
+                if group == "上肢动作":
+                    nod = next(a for a in self.actions.catalog if a["id"] == "gesture:nod")
+                    head_note = "当前模型只能左右转头，不能上下点头；" if nod.get("disabled") else ""
+                    ttk.Label(frame, text="这些动作只编排手臂和头部，双腿仅维持平衡，不会跺脚或跳跃。\n"
+                              + head_note + "表情和语音不在此演示。",
+                              wraplength=475, font=("Microsoft YaHei UI", 10),
+                              justify="left").pack(fill="x", pady=(0, 10))
                 canvas = tk.Canvas(frame, highlightthickness=0, bg="#f3f5f8")
                 scroll = ttk.Scrollbar(frame, orient="vertical", command=canvas.yview)
                 canvas.configure(yscrollcommand=scroll.set)
@@ -132,7 +139,9 @@ class ControlPanel:
                     if "duration_s" in data:
                         extra = f"  {data['t_s']:.1f} / {data['duration_s']:.1f} 秒"
                     elif data.get("gesture"):
-                        extra = f"  {data['gesture']}"
+                        gesture_id = f"gesture:{data['gesture']}"
+                        label = next((a["label"] for a in self.actions.catalog if a["id"] == gesture_id), data["gesture"])
+                        extra = f"  {label}"
                 status.set(f"运行状态：{active}{extra}")
                 root.after(150, refresh)
             refresh()

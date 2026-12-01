@@ -67,13 +67,36 @@ class SimulationActions(MuJoCoInputSource):
             dict(id="peek", label="探头偷看 [4]", group="训练动作",
                  description="已有 ONNX 全身动作跟踪策略；做完回到原地平衡。"),
         ]
-        self.catalog += [dict(id=f"gesture:{name}", label=g.label, group="互动动作",
-                              description="已有上肢编排动作，双腿由行走策略保持平衡；不包含面部屏幕和语音。")
-                         for name, g in GESTURES.items()]
+        # These keyframes command arms/head only. Upstream expressive names can
+        # imply leg, torso or facial motion that this desktop scene cannot show.
+        gesture_labels = {
+            "excited": "激动摆臂", "dance": "上肢舞蹈", "yawn": "抬手伸展",
+            "stretch": "双臂伸展", "stretch_shiver": "伸臂抖动", "sad": "垂臂摇头",
+        }
+        gesture_notes = {
+            "excited": "双臂交替前后摆动；原名「激动跺脚」，实际没有抬脚或跺脚指令。",
+            "dance": "双臂与头部左右转动的节奏编排，没有腿部舞步。",
+            "yawn": "抬手后伸展双臂，模拟打哈欠的手势；没有张嘴动画。",
+            "stretch": "抬起、展开双臂，没有腰部伸展。",
+            "stretch_shiver": "双臂抬起并小幅抖动，没有全身抖动。",
+            "sad": "垂下双臂并缓慢左右转头；当前模型无法显示原动作的低头部分。",
+        }
+        for name, gesture in GESTURES.items():
+            description = gesture_notes.get(name, "已有手臂和头部动作编排。")
+            self.catalog.append(dict(
+                id=f"gesture:{name}", label=gesture_labels.get(name, gesture.label), group="上肢动作",
+                description=description + " 双腿仅维持平衡；不含面部表情和语音。"))
+        for name, reason in (
+            ("nod", "需要可运动的头部俯仰关节；当前模型尚未确认支持，不能演示点头。"),
+            ("bow", "原编排只有手臂和低头，没有躯干弯腰，不能演示完整鞠躬。"),
+        ):
+            entry = next(a for a in self.catalog if a["id"] == f"gesture:{name}")
+            entry.update(group="使用条件", description=reason, disabled=reason)
         for name, label, reason in (
             ("getup", "摔倒后自主起身", "仓库有训练任务，当前没有配套的可部署起身模型。"),
             ("rollover", "自主翻身", "仓库有训练任务，当前没有配套的可部署翻身模型。"),
-            ("trained_dance", "全身舞蹈训练策略", "当前没有舞蹈 ONNX 模型和配套参考文件；可使用互动动作中的「跳舞」。"),
+            ("stomp", "真正的跺脚", "当前上肢编排不控制腿，也没有接入跺脚控制器或训练策略；「激动摆臂」不会跺脚。"),
+            ("trained_dance", "全身舞蹈训练策略", "当前没有舞蹈 ONNX 模型和配套参考文件；「上肢舞蹈」只有手臂和转头动作。"),
             ("skate", "滑板 / 轮滑", "已有模型，但当前是普通双足场景，需要带滑轮的专用仿真场景。"),
             ("ground", "撑起 / 躺坐休闲", "已有部分动作模型，需仰躺、坐姿或凳子场景，当前站立面板尚未接入。"),
         ):
@@ -81,7 +104,15 @@ class SimulationActions(MuJoCoInputSource):
 
     def bind(self, controller, moves, unavailable):
         self.controller, self.moves = controller, moves
+        head_pitch_available = "head_pitch" in getattr(controller, "_name_to_qpos_idx", {})
         for action in self.catalog:
+            if action["id"] == "gesture:nod":
+                if head_pitch_available:
+                    action.pop("disabled", None)
+                    action.update(group="上肢动作", description="通过头部俯仰关节上下点头；双腿维持平衡。")
+                else:
+                    reason = "当前仿真模型没有头部俯仰关节，无法演示上下点头。"
+                    action.update(group="使用条件", description=reason, disabled=reason)
             if action["id"] in unavailable:
                 action["disabled"] = unavailable[action["id"]]
 
