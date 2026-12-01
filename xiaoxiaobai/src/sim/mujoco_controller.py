@@ -345,6 +345,12 @@ class MuJoCoController:
         for mid in self._sim_ids:
             neutral = self._data.qpos[self._name_to_qpos_idx[ID_TO_MOTOR[mid]]]
             self._delay_act[mid].fill(neutral)
+            self._delay_pos[mid].fill(neutral)
+            self._delay_vel[mid].fill(0.0)
+        self._delay_gyro.fill((0.0, 0.0, 0.0))
+        if self._sensor_orientation >= 0:
+            adr = self._model.sensor_adr[self._sensor_orientation]
+            self._delay_quat.fill(tuple(float(q) for q in self._data.sensordata[adr:adr + 4]))
         self._viewer.sync()
 
     def _apply_initial_state(self) -> None:

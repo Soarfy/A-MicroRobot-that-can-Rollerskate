@@ -2,6 +2,8 @@
 # Copyright 2026 AI-FanGe
 
 import threading
+from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -75,10 +77,11 @@ class MuJoCoInputSource(InputSource):
 
     def read(self) -> UserInput:
         with self._lock:
-            return UserInput(
+            return replace(
+                self._state,
                 active_moves=set(self._state.active_moves),
                 velocity=dict(self._state.velocity),
-                show_imu=self._state.show_imu,
+                upper=deepcopy(self._state.upper),
             )
 
     def key_callback(self, keycode: int) -> None:

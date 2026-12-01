@@ -71,8 +71,11 @@ class DanceMove(WalkMove):
     head_idle = False
     mirrorable = False
 
-    def __init__(self, agent_path: str, controller: ControllerProtocol | None = None) -> None:
-        super().__init__(controller=controller, agents=[("dance", os.path.basename(agent_path))])
+    def __init__(self, agent_path: str, controller: ControllerProtocol | None = None,
+                 inference_threads: int | None = None) -> None:
+        super().__init__(controller=controller, agent_path=agent_path,
+                         agents=[("dance", os.path.basename(agent_path))],
+                         inference_threads=inference_threads)
         ref_path = os.path.splitext(self.agent_path)[0] + "_ref.npz"
         ref = np.load(ref_path)
         if list(ref["joint_names"]) != OBSERVATION_DOF_ORDER:

@@ -7,7 +7,7 @@ import time
 import math
 from collections import deque
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 
 from constants import (
@@ -58,6 +58,7 @@ class Scheduler:
         stop_flag_path: str = "/tmp/xiaoxiaobai_scheduler.stop",
         input_source: Optional[InputSource] = None,
         moves: Optional[dict[str, Move]] = None,
+        motion_clock: Callable[[], float] | None = None,
     ):
         self.dt = 1.0 / frequency_hz
         self.controller = controller
@@ -74,6 +75,10 @@ class Scheduler:
         }
 
         self.loop_start_time = time.perf_counter()
+        # Desktop simulation can advance gestures in physics time even if rendering is slow.
+        # Hardware keeps its existing wall-clock motion timing.
+        self._motion_clock = motion_clock
+        self._motion_start = motion_clock() if motion_clock is not None else self.loop_start_time
         self._serial_errors = 0
         self._last_imu_print_s: float = 0.0
         self._last_imu_stale_warn_s: float = 0.0
@@ -126,7 +131,8 @@ class Scheduler:
                     continue
                 self._serial_errors = 0
 
-                robot_state.time_s = start_time - self.loop_start_time
+                robot_state.time_s = ((self._motion_clock() if self._motion_clock is not None else start_time)
+                                      - self._motion_start)
                 robot_state.supply_voltage = self._supply_v
                 user_input = self.input_source.read() if self.input_source else UserInput()
                 user_input.velocity = scale_velocity(user_input.velocity)
